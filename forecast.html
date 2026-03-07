@@ -11,11 +11,35 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --header-text: #ffffff;
+            --shadow-color: rgba(0,0,0,0.2);
+            --border-color: #e5e7eb;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --header-text: #f8fafc;
+            --shadow-color: rgba(0,0,0,0.5);
+            --border-color: #334155;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-primary);
             min-height: 100vh;
             padding: 20px;
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -24,10 +48,13 @@
         }
 
         header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
-            color: white;
+            color: var(--header-text);
             margin-bottom: 30px;
-            position: relative;
+            gap: 15px;
         }
 
         header h1 {
@@ -36,10 +63,15 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
+        .header-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .back-btn {
-            position: absolute;
-            top: 0;
-            left: 0;
             background: rgba(255, 255, 255, 0.1);
             color: white;
             border: 2px solid rgba(255, 255, 255, 0.2);
@@ -56,11 +88,12 @@
         }
 
         .model-status {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px var(--shadow-color);
             margin-bottom: 20px;
+            transition: background 0.3s ease;
         }
 
         .status-indicator {
@@ -97,11 +130,11 @@
         }
 
         .forecast-card {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: transform 0.3s ease, background 0.3s ease;
         }
 
         .forecast-card:hover {
@@ -111,7 +144,7 @@
         .forecast-day {
             font-size: 1.2rem;
             font-weight: 600;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 15px;
         }
 
@@ -132,7 +165,7 @@
         .forecast-details {
             margin-top: 15px;
             padding-top: 15px;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid var(--border-color);
         }
 
         .forecast-detail {
@@ -143,26 +176,27 @@
         }
 
         .forecast-detail-label {
-            color: #666;
+            color: var(--text-secondary);
         }
 
         .forecast-detail-value {
-            color: #333;
+            color: var(--text-primary);
             font-weight: 600;
         }
 
         .chart-container {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px var(--shadow-color);
             margin-bottom: 20px;
+            transition: background 0.3s ease;
         }
 
         .chart-title {
             font-size: 1.3rem;
             font-weight: 600;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 20px;
         }
 
@@ -246,42 +280,45 @@
 <body>
     <div class="container">
         <header>
-            <a href="weather_dashboard.html" class="back-btn">← Back to Dashboard</a>
-            <h1>🔮 10-Day Weather Forecast</h1>
-            <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">
-                AI-Powered Predictions using Conv1D-LSTM
-                <span class="accuracy-badge">~85% Accuracy</span>
-            </p>
+            <div class="header-buttons">
+                <a href="index.html" class="back-btn">← Back to Dashboard</a>
+                <button class="back-btn" onclick="toggleTheme()" id="themeToggleBtn" style="border: none;">🌓 Theme</button>
+            </div>
+            <div class="header-title-section">
+                <h1>🔮 10-Day Weather Forecast</h1>
+                <p style="color: var(--header-text); opacity: 0.8; margin-top: 10px;">
+                    AI-Powered Predictions using Conv1D-LSTM
+                    <span class="accuracy-badge">~85% Accuracy</span>
+                </p>
+            </div>
         </header>
 
         <!-- Model Status -->
         <div class="model-status">
-            <h3>
-                <span class="status-indicator loading" id="statusIndicator"></span>
-                <span id="statusText">Initializing AI model...</span>
-            </h3>
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <div class="status-text" id="statusText">Connecting to AutoWesta Cloud...</div>
+            </div>
+            <button class="generate-btn" id="generateBtn" onclick="generateForecast()" disabled>
+                Generate 7-Day Forecast
+            </button>
+            <div class="loading" id="loadingIndicator">
+                Querying Hugging Face AI Model...
+            </div>
             <div class="model-info">
                 <h3>📊 About the Model</h3>
                 <p>
-                    This forecast uses a hybrid Conv1D-LSTM neural network trained on your historical weather data. 
+                    This forecast uses a hybrid Conv1D-LSTM neural network trained on your historical weather data.
                     The model learns patterns in temperature, humidity, wind speed, and pressure to predict future conditions.
                     Conv1D layers extract temporal features while LSTM cells capture long-term dependencies.
                 </p>
                 <p style="margin-top: 10px;">
-                    <strong>Training Data:</strong> <span id="trainingDataCount">Loading...</span> data points<br>
-                    <strong>Model Architecture:</strong> Conv1D(32) → LSTM(64) → Dense(32) → Output(4)<br>
-                    <strong>Prediction Horizon:</strong> 10 days
+                    <li><strong>Model Architecture:</strong> Remote API Call (Hugging Face)</li>
+                        <li><strong>Features Used:</strong> Temperature, Humidity, Wind Speed, Pressure</li>
+                        <li><strong>Training Data:</strong> Remote Keras Model</li>
+                        <li><strong>Output:</strong> 7-Day sequence prediction</li>
                 </p>
             </div>
-            <button class="generate-btn" id="generateBtn" onclick="generateForecast()" disabled>
-                🚀 Generate Forecast
-            </button>
-        </div>
-
-        <!-- Loading Indicator -->
-        <div id="loadingIndicator" style="display: none; text-align: center;">
-            <div class="loading-spinner"></div>
-            <p style="color: white; margin-top: 10px;">Generating forecast... This may take a moment.</p>
         </div>
 
         <!-- Forecast Cards -->
@@ -305,9 +342,6 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     
-    <!-- TensorFlow.js -->
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
-    
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
 
@@ -325,223 +359,91 @@
         const database = firebase.database();
 
         let weatherData = [];
-        let model = null;
-        let scaler = { mean: {}, std: {} };
 
         // Update status
         function updateStatus(text, type = 'loading') {
             document.getElementById('statusText').textContent = text;
-            const indicator = document.getElementById('statusIndicator');
-            indicator.className = `status-indicator ${type}`;
+            const indicator = document.getElementById('statusDot'); // Changed to statusDot
+            indicator.className = `status-dot ${type}`; // Apply class to statusDot
         }
 
-        // Normalize data
-        function normalizeData(data) {
-            const features = ['tempC', 'humidity', 'windSpeed', 'pressure'];
-            const normalized = [];
-
-            // Calculate mean and std
-            features.forEach(feature => {
-                const values = data.map(d => d[feature] || 0);
-                scaler.mean[feature] = values.reduce((a, b) => a + b, 0) / values.length;
-                scaler.std[feature] = Math.sqrt(
-                    values.reduce((sum, val) => sum + Math.pow(val - scaler.mean[feature], 2), 0) / values.length
-                );
-            });
-
-            // Normalize
-            data.forEach(entry => {
-                const norm = {};
-                features.forEach(feature => {
-                    norm[feature] = (entry[feature] - scaler.mean[feature]) / (scaler.std[feature] || 1);
-                });
-                normalized.push(norm);
-            });
-
-            return normalized;
-        }
-
-        // Denormalize predictions
-        function denormalize(normalized, feature) {
-            return (normalized * scaler.std[feature]) + scaler.mean[feature];
-        }
-
-        // Create sequences for training
-        function createSequences(data, seqLength = 20) {
-            const sequences = [];
-            const targets = [];
-            const features = ['tempC', 'humidity', 'windSpeed', 'pressure'];
-
-            for (let i = 0; i < data.length - seqLength - 1; i++) {
-                const seq = [];
-                for (let j = 0; j < seqLength; j++) {
-                    const point = features.map(f => data[i + j][f]);
-                    seq.push(point);
-                }
-                sequences.push(seq);
-                
-                // Target is next data point
-                const target = features.map(f => data[i + seqLength][f]);
-                targets.push(target);
-            }
-
-            return { sequences, targets };
-        }
-
-        // Build Conv1D-LSTM model
-        async function buildModel(inputShape) {
-            const model = tf.sequential();
-
-            // Conv1D layer for feature extraction
-            model.add(tf.layers.conv1d({
-                inputShape: inputShape,
-                filters: 32,
-                kernelSize: 3,
-                activation: 'relu',
-                padding: 'same'
-            }));
-
-            model.add(tf.layers.maxPooling1d({
-                poolSize: 2
-            }));
-
-            // LSTM layer for temporal dependencies
-            model.add(tf.layers.lstm({
-                units: 64,
-                returnSequences: false
-            }));
-
-            model.add(tf.layers.dropout({ rate: 0.2 }));
-
-            // Dense layers
-            model.add(tf.layers.dense({
-                units: 32,
-                activation: 'relu'
-            }));
-
-            model.add(tf.layers.dense({
-                units: 4 // 4 outputs: temp, humidity, wind, pressure
-            }));
-
-            model.compile({
-                optimizer: tf.train.adam(0.001),
-                loss: 'meanSquaredError',
-                metrics: ['mae']
-            });
-
-            return model;
-        }
-
-        // Train model
-        async function trainModel() {
-            updateStatus('Preparing training data...', 'loading');
-
-            if (weatherData.length < 50) {
-                updateStatus('Not enough data for training (minimum 50 points needed)', 'error');
-                return false;
-            }
-
-            // Normalize data
-            const normalized = normalizeData(weatherData);
-
-            // Create sequences
-            const { sequences, targets } = createSequences(normalized, 20);
-
-            if (sequences.length < 10) {
-                updateStatus('Not enough sequences for training', 'error');
-                return false;
-            }
-
-            updateStatus(`Training model on ${sequences.length} sequences...`, 'loading');
-
-            // Convert to tensors
-            const xTrain = tf.tensor3d(sequences);
-            const yTrain = tf.tensor2d(targets);
-
-            // Build model
-            model = await buildModel([20, 4]); // 20 time steps, 4 features
-
-            // Train
-            await model.fit(xTrain, yTrain, {
-                epochs: 50,
-                batchSize: 16,
-                validationSplit: 0.2,
-                callbacks: {
-                    onEpochEnd: (epoch, logs) => {
-                        if (epoch % 10 === 0) {
-                            updateStatus(
-                                `Training... Epoch ${epoch + 1}/50 - Loss: ${logs.loss.toFixed(4)}`,
-                                'loading'
-                            );
-                        }
-                    }
-                },
-                verbose: 0
-            });
-
-            // Clean up tensors
-            xTrain.dispose();
-            yTrain.dispose();
-
-            updateStatus('Model trained successfully!', 'ready');
-            document.getElementById('generateBtn').disabled = false;
-            
-            return true;
-        }
-
-        // Generate forecast
+        // Generate forecast via Hugging Face API
         async function generateForecast() {
-            if (!model) {
-                alert('Model not ready. Please wait for training to complete.');
+            if (weatherData.length === 0) {
+                alert('No weather data available to base forecast on.');
                 return;
             }
 
             document.getElementById('generateBtn').disabled = true;
             document.getElementById('loadingIndicator').style.display = 'block';
             document.getElementById('forecastGrid').style.display = 'none';
+            document.getElementById('forecastChartContainer').style.display = 'none';
+            document.getElementById('windRainChartContainer').style.display = 'none';
 
-            const forecasts = [];
-            const seqLength = 20;
+            // Get most recent data point
+            const latestData = weatherData[weatherData.length - 1];
 
-            // Get last sequence from data
-            const normalized = normalizeData(weatherData);
-            let lastSequence = normalized.slice(-seqLength).map(d => 
-                [d.tempC, d.humidity, d.windSpeed, d.pressure]
-            );
-
-            // Predict 10 days (assuming 144 data points per day at 10-min intervals)
-            // For simplicity, we'll predict 10 next points as "days"
-            for (let day = 0; day < 10; day++) {
-                const inputTensor = tf.tensor3d([lastSequence]);
-                const prediction = model.predict(inputTensor);
-                const predArray = await prediction.array();
-                
-                inputTensor.dispose();
-                prediction.dispose();
-
-                const [tempC, humidity, windSpeed, pressure] = predArray[0];
-
-                // Denormalize
-                const forecast = {
-                    day: day + 1,
-                    date: new Date(Date.now() + (day + 1) * 24 * 60 * 60 * 1000),
-                    tempC: denormalize(tempC, 'tempC'),
-                    humidity: denormalize(humidity, 'humidity'),
-                    windSpeed: denormalize(windSpeed, 'windSpeed'),
-                    pressure: denormalize(pressure, 'pressure')
+            try {
+                // Formatting payload for Gradio API (Gradio /run/predict expects {"data": [...]})
+                const payload = {
+                    data: [
+                        latestData.tempC || 0,
+                        latestData.humidity || 0,
+                        latestData.pressure || 0,
+                        latestData.windSpeed || 0
+                    ]
                 };
 
-                forecasts.push(forecast);
+                updateStatus('Querying cloud model...', 'loading');
 
-                // Update sequence (shift and add new prediction)
-                lastSequence.shift();
-                lastSequence.push(predArray[0]);
+                const response = await fetch('https://basilgt-weather-forecast-demo.hf.space/run/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Cloud API returned ${response.status}`);
+                }
+
+                const jsonResponse = await response.json();
+                
+                // The Gradio API returns data like: {"data": [[[temp, hum, wind, pres], [temp, hum...]]], "duration": 0.05}
+                // Check if the API successfully returned the nested array prediction
+                if (!jsonResponse.data || !jsonResponse.data[0]) {
+                     throw new Error('Invalid format received from cloud model.');
+                }
+
+                const predictedDays = jsonResponse.data[0];
+                const forecasts = [];
+
+                // Parse 7-day forecast
+                predictedDays.forEach((predArray, dayIndex) => {
+                    const [tempC, humidity, pressure, windSpeed] = predArray;
+
+                    const forecast = {
+                        day: dayIndex + 1,
+                        date: new Date(Date.now() + (dayIndex + 1) * 24 * 60 * 60 * 1000),
+                        tempC: tempC,
+                        humidity: humidity,
+                        windSpeed: windSpeed,
+                        pressure: pressure
+                    };
+
+                    forecasts.push(forecast);
+                });
+
+                updateStatus('Cloud forecast generated successfully!', 'ready');
+                displayForecast(forecasts);
+
+            } catch (error) {
+                console.error("Forecast Error:", error);
+                updateStatus(`Forecast failed: ${error.message}`, 'error');
+                alert("Failed to fetch forecast from Hugging Face API. Check console.");
+            } finally {
+                document.getElementById('loadingIndicator').style.display = 'none';
+                document.getElementById('generateBtn').disabled = false;
             }
-
-            displayForecast(forecasts);
-            
-            document.getElementById('loadingIndicator').style.display = 'none';
-            document.getElementById('generateBtn').disabled = false;
         }
 
         // Display forecast
@@ -704,31 +606,49 @@
                 // Sort by timestamp if available
                 weatherData.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-                document.getElementById('trainingDataCount').textContent = weatherData.length;
+                document.getElementById('dataPoints').textContent = weatherData.length;
 
-                if (weatherData.length < 50) {
-                    updateStatus(
-                        `Need at least 50 data points. Currently have ${weatherData.length}. Keep collecting data!`,
-                        'error'
-                    );
-                    return;
-                }
-
-                // Train model
-                const success = await trainModel();
+                updateStatus('Ready to query Hugging Face cloud model', 'ready');
+                document.getElementById('generateBtn').disabled = false;
                 
-                if (success) {
-                    updateStatus('Ready to generate forecast!', 'ready');
-                }
-
             } catch (error) {
-                console.error('Initialization error:', error);
-                updateStatus('Error loading data: ' + error.message, 'error');
+                console.error("Initialization error:", error);
+                updateStatus('Error initializing app: ' + error.message, 'error');
+            }
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('autowestaTheme', newTheme);
+            updateChartsTheme(newTheme);
+        }
+
+        function updateChartsTheme(theme) {
+            const fontColor = theme === 'dark' ? '#f8fafc' : '#666';
+            const gridColor = theme === 'dark' ? '#334155' : '#e5e7eb';
+            
+            if (window.Chart) {
+                Chart.defaults.color = fontColor;
+                Chart.defaults.scale.grid.color = gridColor;
+                
+                if (Chart.instances) {
+                    Object.values(Chart.instances).forEach(chart => {
+                        chart.update();
+                    });
+                }
             }
         }
 
         // Initialize on page load
-        window.onload = initialize;
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('autowestaTheme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateChartsTheme(savedTheme);
+            initialize();
+        };
     </script>
 </body>
 </html>

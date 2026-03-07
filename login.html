@@ -478,7 +478,7 @@
 
                     // Redirect to dashboard after 1.5 seconds
                     setTimeout(() => {
-                        window.location.href = 'weather_dashboard.html';
+                        window.location.href = 'index.html';
                     }, 1500);
                 } else {
                     // Failed
@@ -513,7 +513,7 @@
             const isAuthenticated = localStorage.getItem('autowestaAuth');
             if (isAuthenticated === 'true') {
                 // Already logged in, redirect to dashboard
-                window.location.href = 'weather_dashboard.html';
+                window.location.href = 'index.html';
             }
         });
 

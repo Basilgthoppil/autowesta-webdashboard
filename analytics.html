@@ -11,11 +11,35 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --header-text: #ffffff;
+            --shadow-color: rgba(0,0,0,0.2);
+            --border-color: #e5e7eb;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --header-text: #f8fafc;
+            --shadow-color: rgba(0,0,0,0.5);
+            --border-color: #334155;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-primary);
             min-height: 100vh;
             padding: 20px;
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -24,10 +48,13 @@
         }
 
         header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
-            color: white;
+            color: var(--header-text);
             margin-bottom: 30px;
-            position: relative;
+            gap: 15px;
         }
 
         header h1 {
@@ -36,10 +63,15 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
+        .header-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .back-btn {
-            position: absolute;
-            top: 0;
-            left: 0;
             background: rgba(255, 255, 255, 0.1);
             color: white;
             border: 2px solid rgba(255, 255, 255, 0.2);
@@ -64,15 +96,16 @@
         }
 
         .stat-card {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: background 0.3s ease;
         }
 
         .stat-header {
             font-size: 0.9rem;
-            color: #666;
+            color: var(--text-secondary);
             margin-bottom: 10px;
             font-weight: 600;
         }
@@ -80,13 +113,13 @@
         .stat-value {
             font-size: 2rem;
             font-weight: bold;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 10px;
         }
 
         .stat-trend {
             font-size: 0.9rem;
-            color: #999;
+            color: var(--text-muted);
         }
 
         .stat-trend.up {
@@ -98,17 +131,18 @@
         }
 
         .chart-container {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px var(--shadow-color);
             margin-bottom: 20px;
+            transition: background 0.3s ease;
         }
 
         .chart-title {
             font-size: 1.3rem;
             font-weight: 600;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 20px;
         }
 
@@ -155,9 +189,14 @@
 <body>
     <div class="container">
         <header>
-            <a href="weather_dashboard.html" class="back-btn">← Back to Dashboard</a>
-            <h1>📊 Weather Analytics</h1>
-            <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">Detailed analysis of your weather data</p>
+            <div class="header-buttons">
+                <a href="index.html" class="back-btn">← Back to Dashboard</a>
+                <button class="back-btn" onclick="toggleTheme()" id="themeToggleBtn" style="border: none;">🌓 Theme</button>
+            </div>
+            <div class="header-title-section">
+                <h1>📊 Weather Analytics</h1>
+                <p style="color: var(--header-text); opacity: 0.8; margin-top: 10px;">Detailed analysis of your weather data</p>
+            </div>
         </header>
 
         <div class="date-range">
@@ -677,6 +716,27 @@
             });
         }
 
+        // Theme Management
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('autowestaTheme', newTheme);
+            updateChartsTheme(newTheme);
+        }
+
+        function updateChartsTheme(theme) {
+            const fontColor = theme === 'dark' ? '#f8fafc' : '#666';
+            const gridColor = theme === 'dark' ? '#334155' : '#e5e7eb';
+            
+            Chart.defaults.color = fontColor;
+            Chart.defaults.scale.grid.color = gridColor;
+            
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.update();
+            });
+        }
+
         // Load data on page load
         window.onload = function() {
             // Check authentication
@@ -685,6 +745,11 @@
                 window.location.href = 'login.html';
                 return;
             }
+
+            // Apply theme
+            const savedTheme = localStorage.getItem('autowestaTheme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateChartsTheme(savedTheme);
 
             loadData();
         };

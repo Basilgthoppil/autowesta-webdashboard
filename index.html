@@ -11,11 +11,37 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --header-text: #ffffff;
+            --shadow-color: rgba(0,0,0,0.2);
+            --border-color: #e5e7eb;
+            --compass-bg: radial-gradient(circle, #f0f0f0 0%, #d0d0d0 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --header-text: #f8fafc;
+            --shadow-color: rgba(0,0,0,0.5);
+            --border-color: #334155;
+            --compass-bg: radial-gradient(circle, #334155 0%, #1e293b 100%);
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-primary);
             min-height: 100vh;
             padding: 20px;
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -25,36 +51,36 @@
 
         header {
             text-align: center;
-            color: white;
+            color: var(--header-text);
             margin-bottom: 30px;
-            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
         }
 
-        .logout-btn {
-            position: absolute;
-            top: 0;
-            right: 0;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            padding: 10px 20px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        .logout-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.4);
+        .header-title-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
         }
 
         .header-buttons {
-            position: absolute;
-            top: 0;
-            right: 0;
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 10px;
+            width: 100%;
         }
 
         .header-btn {
@@ -119,11 +145,11 @@
         }
 
         .card {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: transform 0.3s ease, background 0.3s ease;
         }
 
         .card:hover {
@@ -143,25 +169,25 @@
 
         .card-title {
             font-size: 1.1rem;
-            color: #666;
+            color: var(--text-secondary);
             font-weight: 600;
         }
 
         .card-value {
             font-size: 2.5rem;
             font-weight: bold;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 5px;
         }
 
         .card-unit {
             font-size: 1.2rem;
-            color: #999;
+            color: var(--text-muted);
         }
 
         .card-subtitle {
             font-size: 0.9rem;
-            color: #999;
+            color: var(--text-muted);
             margin-top: 5px;
         }
 
@@ -174,17 +200,18 @@
         .altitude-card { border-left: 5px solid #aa96da; }
 
         .chart-container {
-            background: white;
+            background: var(--card-bg);
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px var(--shadow-color);
             margin-bottom: 20px;
+            transition: background 0.3s ease;
         }
 
         .chart-title {
             font-size: 1.3rem;
             font-weight: 600;
-            color: #333;
+            color: var(--text-primary);
             margin-bottom: 20px;
         }
 
@@ -213,9 +240,10 @@
             height: 150px;
             margin: 20px auto;
             position: relative;
-            border: 3px solid #333;
+            border: 3px solid var(--border-color);
             border-radius: 50%;
-            background: radial-gradient(circle, #f0f0f0 0%, #d0d0d0 100%);
+            background: var(--compass-bg);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .compass-arrow {
@@ -229,13 +257,60 @@
         .compass-text {
             position: absolute;
             font-weight: bold;
-            color: #333;
+            color: var(--text-primary);
         }
 
         .compass-n { top: 5px; left: 50%; transform: translateX(-50%); }
         .compass-e { top: 50%; right: 5px; transform: translateY(-50%); }
         .compass-s { bottom: 5px; left: 50%; transform: translateX(-50%); }
         .compass-w { top: 50%; left: 5px; transform: translateY(-50%); }
+
+        .about-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: background 0.3s ease;
+            text-align: left;
+            border-top: 4px solid #6366f1;
+        }
+
+        .about-section h2 {
+            color: var(--text-primary);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .about-section h3 {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .about-section p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .team-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .team-member {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
 
         @media (max-width: 768px) {
             header h1 {
@@ -245,6 +320,9 @@
             .card-value {
                 font-size: 2rem;
             }
+            .about-section {
+                padding: 20px;
+            }
         }
     </style>
 </head>
@@ -252,14 +330,17 @@
     <div class="container">
         <header>
             <div class="header-buttons">
+                <button class="header-btn" onclick="toggleTheme()" id="themeToggleBtn">🌓 Theme</button>
                 <button class="header-btn download-btn" onclick="downloadCSV()">📥 Download CSV</button>
                 <a href="analytics.html" class="header-btn analytics-btn">📊 Analytics</a>
                 <a href="forecast.html" class="header-btn" style="background: rgba(147, 51, 234, 0.2); border-color: rgba(147, 51, 234, 0.4);">🔮 Forecast</a>
                 <button class="header-btn" onclick="logout()">🚪 Logout</button>
             </div>
-            <h1>🌤️ AutoWesta Weather Station</h1>
-            <div class="user-info" id="userInfo"></div>
-            <div class="last-update" id="lastUpdate">Loading...</div>
+            <div class="header-title-section">
+                <h1>🌤️ AutoWesta Weather Station</h1>
+                <div class="user-info" id="userInfo"></div>
+                <div class="last-update" id="lastUpdate">Loading...</div>
+            </div>
         </header>
 
         <div id="errorMessage"></div>
@@ -267,9 +348,15 @@
 
         <div class="dashboard" id="dashboard" style="display: none;">
             <!-- Temperature Card -->
-            <div class="card temp-card">
+            <div class="card" style="border-left-color: #ef4444;">
                 <div class="card-header">
-                    <div class="card-icon">🌡️</div>
+                    <div class="card-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                            <path d="M11.5 6.5h1"></path>
+                            <path d="M11.5 9.5h1"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Temperature</div>
                 </div>
                 <div class="card-value" id="tempC">--</div>
@@ -278,9 +365,13 @@
             </div>
 
             <!-- Humidity Card -->
-            <div class="card humidity-card">
+            <div class="card" style="border-left-color: #3b82f6;">
                 <div class="card-header">
-                    <div class="card-icon">💧</div>
+                    <div class="card-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Humidity</div>
                 </div>
                 <div class="card-value" id="humidity">--</div>
@@ -288,9 +379,13 @@
             </div>
 
             <!-- Wind Speed Card -->
-            <div class="card wind-card">
+            <div class="card" style="border-left-color: #10b981;">
                 <div class="card-header">
-                    <div class="card-icon">💨</div>
+                    <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Wind Speed</div>
                 </div>
                 <div class="card-value" id="windSpeed">--</div>
@@ -312,9 +407,16 @@
             </div>
 
             <!-- Rainfall Card -->
-            <div class="card rain-card">
+            <div class="card" style="border-left-color: #6366f1;">
                 <div class="card-header">
-                    <div class="card-icon">🌧️</div>
+                    <div class="card-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"></path>
+                            <path d="M16 14v6"></path>
+                            <path d="M8 14v6"></path>
+                            <path d="M12 16v6"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Rainfall</div>
                 </div>
                 <div class="card-value" id="rainfall">--</div>
@@ -323,9 +425,15 @@
             </div>
 
             <!-- Pressure Card -->
-            <div class="card pressure-card">
+            <div class="card" style="border-left-color: #f59e0b;">
                 <div class="card-header">
-                    <div class="card-icon">🔘</div>
+                    <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                            <path d="M2 12h20"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Pressure</div>
                 </div>
                 <div class="card-value" id="pressure">--</div>
@@ -333,9 +441,13 @@
             </div>
 
             <!-- Altitude Card -->
-            <div class="card altitude-card">
+            <div class="card" style="border-left-color: #8b5cf6;">
                 <div class="card-header">
-                    <div class="card-icon">⛰️</div>
+                    <div class="card-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3l4 8 5-5 5 15H2L8 3z"></path>
+                        </svg>
+                    </div>
                     <div class="card-title">Altitude</div>
                 </div>
                 <div class="card-value" id="altitude">--</div>
@@ -353,6 +465,26 @@
             <div class="chart-title">Wind Speed History (Last 20 readings)</div>
             <canvas id="windChart"></canvas>
         </div>
+        <footer class="about-section">
+            <h2>About AutoWesta</h2>
+            
+            <h3>The Problem</h3>
+            <p>Agriculture remains the backbone of our economy, yet many farmers lack access to precise, localized weather data. Existing commercial weather stations and advanced forecasting technologies are often prohibitively expensive—putting them entirely out of reach for small-to-medium scale farmers. This lack of data makes crops vulnerable to unpredictable weather patterns, inefficient irrigation routines, and preventable diseases, directly impacting yields and livelihoods.</p>
+            
+            <h3>The Solution</h3>
+            <p>AutoWesta was developed to democratize agricultural telemetry. By engineering an affordable, interconnected weather station that tracks vital localized metrics (Temperature, Humidity, Wind, Rainfall, and Pressure), farmers gain unprecedented visibility into their micro-climates. Furthermore, AutoWesta integrates state-of-the-art Artificial Intelligence (Conv1D-LSTM architecture) hosted on the Hugging Face Cloud to actively predict environmental shifts 7 days in advance. This empowers farmers to preemptively protect crops, optimize water usage, and maximize their harvests—all at a fraction of the cost of traditional enterprise solutions.</p>
+
+            <h3>The Team</h3>
+            <p>AutoWesta is the capstone research project developed by five dedicated final-year Electronics and Communication Engineering (ECE) students from the <strong>TocH Institute of Science and Technology</strong>.</p>
+            <div class="team-list">
+                <span class="team-member">Alwin Babu</span>
+                <span class="team-member">Basil George</span>
+                <span class="team-member">Sai Krishna V</span>
+                <span class="team-member">Saniya K J</span>
+                <span class="team-member">Sivadath VS</span>
+            </div>
+        </footer>
+
     </div>
 
     <!-- Firebase SDK -->
@@ -364,8 +496,27 @@
 
     <script>
         // ============================================
-        // CHECK AUTHENTICATION
+        // CHECK AUTHENTICATION & THEME
         // ============================================
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('autowestaTheme', newTheme);
+            updateChartsTheme(newTheme);
+        }
+
+        function updateChartsTheme(theme) {
+            const fontColor = theme === 'dark' ? '#f8fafc' : '#666';
+            const gridColor = theme === 'dark' ? '#334155' : '#e5e7eb';
+            
+            Chart.defaults.color = fontColor;
+            Chart.defaults.scale.grid.color = gridColor;
+            
+            if (tempHumidityChart) tempHumidityChart.update();
+            if (windChart) windChart.update();
+        }
+
         window.addEventListener('load', function() {
             const isAuthenticated = localStorage.getItem('autowestaAuth');
             if (!isAuthenticated || isAuthenticated !== 'true') {
@@ -374,9 +525,13 @@
                 return;
             }
 
+            // Apply theme
+            const savedTheme = localStorage.getItem('autowestaTheme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateChartsTheme(savedTheme);
+
             // Show user info
             const username = localStorage.getItem('autowestaUser');
-            const loginTime = localStorage.getItem('autowestaLoginTime');
             if (username) {
                 console.log('Logged in as:', username);
                 const userInfoDiv = document.getElementById('userInfo');

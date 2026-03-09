@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoWesta - Weather Analytics</title>
+    
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <style>
         * {
             margin: 0;
@@ -100,7 +105,13 @@
             border-radius: 15px;
             padding: 25px;
             box-shadow: 0 10px 30px var(--shadow-color);
-            transition: background 0.3s ease;
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px var(--shadow-color);
         }
 
         .stat-header {
@@ -264,6 +275,30 @@
                     <div class="stat-value" id="avgPressure">--</div>
                     <div class="stat-trend" id="pressureTrend">--</div>
                 </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">Average CO</div>
+                    <div class="stat-value" id="avgCO">--</div>
+                    <div class="stat-trend" id="coTrend">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">Average CO₂</div>
+                    <div class="stat-value" id="avgCO2">--</div>
+                    <div class="stat-trend" id="co2Trend">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">Average Methane</div>
+                    <div class="stat-value" id="avgMethane">--</div>
+                    <div class="stat-trend" id="methaneTrend">--</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">Average Ammonia</div>
+                    <div class="stat-value" id="avgAmmonia">--</div>
+                    <div class="stat-trend" id="ammoniaTrend">--</div>
+                </div>
             </div>
 
             <!-- Temperature Analysis Chart -->
@@ -288,6 +323,18 @@
             <div class="chart-container">
                 <div class="chart-title">Wind Direction Distribution (Wind Rose)</div>
                 <canvas id="windRoseChart"></canvas>
+            </div>
+
+            <!-- Gas Analysis Chart -->
+            <div class="chart-container">
+                <div class="chart-title">Air Quality Gases Analysis (CO, Methane, Ammonia)</div>
+                <canvas id="gasAnalysisChart"></canvas>
+            </div>
+
+            <!-- CO2 Analysis Chart -->
+            <div class="chart-container">
+                <div class="chart-title">CO₂ Level Trends</div>
+                <canvas id="co2AnalysisChart"></canvas>
             </div>
 
             <!-- Rainfall Chart -->
@@ -406,6 +453,10 @@
             const wind = filteredData.map(d => d.windSpeed).filter(v => v != null);
             const rainfall = filteredData.map(d => d.rainfall).filter(v => v != null);
             const pressure = filteredData.map(d => d.pressure).filter(v => v != null);
+            const co = filteredData.map(d => d.co ?? d.CO ?? d.Co).filter(v => v != null);
+            const co2 = filteredData.map(d => d.co2 ?? d.CO2 ?? d.Co2).filter(v => v != null);
+            const methane = filteredData.map(d => d.methane ?? d.Methane ?? d.CH4).filter(v => v != null);
+            const ammonia = filteredData.map(d => d.ammonia ?? d.Ammonia ?? d.NH3).filter(v => v != null);
 
             // Average temperature
             const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
@@ -458,6 +509,38 @@
                 document.getElementById('avgPressure').textContent = 'N/A';
             }
 
+            // Average CO
+            if (co.length > 0) {
+                const avgCO = co.reduce((a, b) => a + b, 0) / co.length;
+                document.getElementById('avgCO').textContent = avgCO.toFixed(2) + ' ppm';
+            } else {
+                document.getElementById('avgCO').textContent = 'N/A';
+            }
+
+            // Average CO2
+            if (co2.length > 0) {
+                const avgCO2 = co2.reduce((a, b) => a + b, 0) / co2.length;
+                document.getElementById('avgCO2').textContent = avgCO2.toFixed(2) + ' ppm';
+            } else {
+                document.getElementById('avgCO2').textContent = 'N/A';
+            }
+
+            // Average Methane
+            if (methane.length > 0) {
+                const avgMethane = methane.reduce((a, b) => a + b, 0) / methane.length;
+                document.getElementById('avgMethane').textContent = avgMethane.toFixed(2) + ' ppm';
+            } else {
+                document.getElementById('avgMethane').textContent = 'N/A';
+            }
+
+            // Average Ammonia
+            if (ammonia.length > 0) {
+                const avgAmmonia = ammonia.reduce((a, b) => a + b, 0) / ammonia.length;
+                document.getElementById('avgAmmonia').textContent = avgAmmonia.toFixed(2) + ' ppm';
+            } else {
+                document.getElementById('avgAmmonia').textContent = 'N/A';
+            }
+
             // Calculate trends (comparing first half vs second half)
             const halfPoint = Math.floor(temps.length / 2);
             const firstHalfTemp = temps.slice(0, halfPoint).reduce((a, b) => a + b, 0) / halfPoint;
@@ -478,6 +561,7 @@
             createWindRoseChart();
             createRainfallChart();
             createScatterChart();
+            createGasAnalysisCharts();
         }
 
         // Temperature Analysis Chart
@@ -716,6 +800,85 @@
             });
         }
 
+        // Gas Analysis Charts
+        function createGasAnalysisCharts() {
+            const ctxGas = document.getElementById('gasAnalysisChart').getContext('2d');
+            const ctxCO2 = document.getElementById('co2AnalysisChart').getContext('2d');
+            
+            if (charts.gasAnalysis) charts.gasAnalysis.destroy();
+            if (charts.co2Analysis) charts.co2Analysis.destroy();
+
+            const labels = filteredData.map(d => d._date.toLocaleString());
+            const co = filteredData.map(d => d.co ?? d.CO ?? d.Co);
+            const co2 = filteredData.map(d => d.co2 ?? d.CO2 ?? d.Co2);
+            const methane = filteredData.map(d => d.methane ?? d.Methane ?? d.CH4);
+            const ammonia = filteredData.map(d => d.ammonia ?? d.Ammonia ?? d.NH3);
+
+            // Chart for CO, Methane, Ammonia (Lower PPM ranges)
+            charts.gasAnalysis = new Chart(ctxGas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'CO (ppm)',
+                            data: co,
+                            borderColor: '#78716c',
+                            backgroundColor: 'rgba(120, 113, 108, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Methane (ppm)',
+                            data: methane,
+                            borderColor: '#2dd4bf',
+                            backgroundColor: 'rgba(45, 212, 191, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Ammonia (ppm)',
+                            data: ammonia,
+                            borderColor: '#c084fc',
+                            backgroundColor: 'rgba(192, 132, 252, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { display: filteredData.length < 50, ticks: { maxRotation: 45, minRotation: 45 } },
+                        y: { title: { display: true, text: 'Concentration (ppm)' }, beginAtZero: true }
+                    }
+                }
+            });
+
+            // Separate Chart for CO2 (Higher PPM ranges usually)
+            charts.co2Analysis = new Chart(ctxCO2, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'CO₂ (ppm)',
+                            data: co2,
+                            borderColor: '#fb923c',
+                            backgroundColor: 'rgba(251, 146, 60, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { display: filteredData.length < 50, ticks: { maxRotation: 45, minRotation: 45 } },
+                        y: { title: { display: true, text: 'CO₂ Concentration (ppm)' } }
+                    }
+                }
+            });
+        }
+
         // Theme Management
         function toggleTheme() {
             const currentTheme = document.documentElement.getAttribute('data-theme');
@@ -753,6 +916,20 @@
 
             loadData();
         };
+        // ============================================
+        // PWA SERVICE WORKER REGISTRATION
+        // ============================================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
     </script>
 </body>
 </html>
